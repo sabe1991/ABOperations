@@ -2,7 +2,7 @@
 
 運用ルール:
 - 各項目にはファイル全体を通した連番 `#N` を振る(優先度セクションをまたいで通し番号)。
-- 新しい項目は「これまでに使った最大の番号の次」から振る。現在の最大番号: 69
+- 新しい項目は「これまでに使った最大の番号の次」から振る。現在の最大番号: 70
 - 対応済みの項目は `CHANGELOG.md` に記載したうえで本ファイルから削除する。番号は欠番のまま残し、再利用しない。
 - 優先度の見出しは項目が無くなっても削除せず、「現在該当する項目はありません。」と明記する。
 
@@ -22,3 +22,4 @@
 - **#8** 再ログイン頻度の対策。テストモード運用では「約1時間ごとに再接続1クリック+各端末で週1回フル同意」が発生する(`README.md` の「再ログインの頻度」参照)。なお、ページ更新でメモリが消えて毎回ログインになる問題は sessionStorage 採用で解消済み(同タブ内は維持)だが、1時間のトークン失効・7日の同意失効・新規タブ/タブ閉じ後の再ログインは残る。第1週の運用で苦痛と判明したら、(1) Cloudflare Workers 等の無料枠で動く極小の中継サーバー(トークン交換のみ)を追加して認可コードフローに移行、(2) アプリの本番公開(Gmail の制限付きスコープは審査が必要な点に注意)、のいずれかを検討する。
 - **#65** 手書きの重複ボイラープレートが多く、事故の温床になっている。(1)購読ストア(`gmail/enabled.ts`・`settings/displayPrefs.ts` の theme/weekStart/showSourceLabels・`news/newsSource.ts`)が `let 値 + Set<listener> + subscribe + useSyncExternalStore` をほぼ同一に手書き。(2)楽観的更新(`useTaskMutations`・`useCalendarMutations`・`useGmailMutations`)が `onMutate(cancel→snapshot)→onError(rollback)→onSettled(invalidate)` を各所でコピー。対策案: (1)は `createLocalStore(key, parse, serialize)`、(2)は `optimistic(key, updater)` のような共通ファクトリ/フックに集約し、ロールバック忘れ等の事故を構造的に防ぐ。(2026-07-13 シニアエンジニアレビュー)
 - **#69** TanStack Query のキャッシュを永続化(`persistQueryClient` 等)してコールドスタートの体感を改善する。PWA なのに起動直後は全パネルがスピナーになるため、前回取得データを即表示→背後で更新、にするとダッシュボードの体感が大きく変わる。ヘッダーの鮮度表示(実装済み)や #6(オフライン時のキャッシュ表示)とセットで効く(#6 はオフライン閲覧が動機、本項は常時のコールドスタート体感が動機)。対策案: `@tanstack/query-persist-client` で localStorage/IndexedDB に永続化し、`staleTime` と組み合わせて即表示＋自動再取得。(2026-07-13 Fable レビュー指摘)
+- **#70** 未使用 CSS `.calendar__recur-note`(`src/index.css`)の掃除。予定の展開UIを撤去した際に定義だけが残り、参照している箇所が無い状態(孤立)。実害は無いが、読む側が「どこかで使われている」と誤解する元なので削除してよい。(`STATE.md` から転記)
